@@ -39,6 +39,39 @@ function fixtureEnv(t, env) {
   });
 }
 
+test("India eligibility requires an explicit location and respects restrictions", async t => {
+  const load = await fixture(t);
+  const { isIndiaEligible } = await load("discover");
+  for (const location of ["Bengaluru", "India", "Remote worldwide"]) {
+    assert.equal(isIndiaEligible(location), true, location);
+  }
+  for (const location of ["Remote", "Berlin", "Worldwide except India"]) {
+    assert.equal(isIndiaEligible(location), false, location);
+  }
+  assert.equal(isIndiaEligible("Remote", ["India"]), true);
+  assert.equal(isIndiaEligible("Worldwide", ["Germany"]), false);
+});
+
+test("UK searches recognize regions without changing the city spelling", async t => {
+  const load = await fixture(t);
+  const { extractUkCity, isUkSearch } = await load("discover");
+  assert.equal(extractUkCity("London, UK"), "London");
+  assert.equal(extractUkCity("Hybrid | Milton Keynes, united kingdom"), "Milton Keynes");
+  assert.equal(extractUkCity("Remote, UK"), "");
+  assert.equal(isUkSearch("lOnDoN", {}), true);
+  assert.equal(isUkSearch("Milton Keynes, uk", {}), true);
+  assert.equal(isUkSearch("Berlin, Germany", {}), false);
+});
+
+test("query slugs collapse punctuation and whitespace without leaving edge separators", async t => {
+  const load = await fixture(t);
+  const { slugifyQuery } = await load("discover");
+  assert.equal(slugifyQuery("  Health & Safety   Officer! "), "health-safety-officer");
+  assert.equal(slugifyQuery("Café — Assistant"), "caf-assistant");
+  assert.equal(slugifyQuery("東京"), "");
+  assert.equal(slugifyQuery(""), "");
+});
+
 test("discovery normalizes every configured connector and isolates malformed dates", async t => {
   const load = await fixture(t);
   const { discoverJobs } = await load("discover");
