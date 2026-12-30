@@ -20,7 +20,7 @@ export function isIndiaEligible(location = "", restrictions = []) {
   const combined = [location, ...restrictions].join(" ").trim();
   if (INDIA_EXCLUSION.test(combined)) return false;
   const locations = restrictions.length ? restrictions : String(location).split(/\s*;\s*|\s*\|\s*/);
-  return locations.some(value => INDIA_LOCATION.test(value) || WORLDWIDE_LOCATION.test(String(value).trim()));
+  return locations.some(value => INDIA_LOCATION.test(value) || WORLDWIDE_LOCATION.test(String(value).trim().replace(/^remote\s*\(\s*(\w+)\s*\)$/i, "Remote $1")));
 }
 
 function vacancyKey(job) {

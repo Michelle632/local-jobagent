@@ -42,10 +42,10 @@ function fixtureEnv(t, env) {
 test("India eligibility requires an explicit location and respects restrictions", async t => {
   const load = await fixture(t);
   const { isIndiaEligible } = await load("discover");
-  for (const location of ["Bengaluru", "India", "Remote worldwide"]) {
+  for (const location of ["Bengaluru", "India", "Remote worldwide", "Remote - Worldwide", "Remote (Worldwide)"]) {
     assert.equal(isIndiaEligible(location), true, location);
   }
-  for (const location of ["Remote", "Berlin", "Worldwide except India"]) {
+  for (const location of ["Remote", "Berlin", "Worldwide except India", "Remote (Worldwide) except India", "Remote (US only)"]) {
     assert.equal(isIndiaEligible(location), false, location);
   }
   assert.equal(isIndiaEligible("Remote", ["India"]), true);
