@@ -110,7 +110,7 @@ export function buildCalendarEventModel(job = {}) {
   return { uid, summary, description, location: String(job.location || ""), url, start, end, status: st };
 }
 
-export function buildGoogleAuthUrl(env = process.env, redirectUri = "") {
+export function buildGoogleAuthUrl(env = process.env, redirectUri = "", { state } = {}) {
   const clientId = String(env.GOOGLE_CLIENT_ID || "").trim();
   const redir = redirectUri || String(env.GOOGLE_REDIRECT_URI || "http://127.0.0.1:4456/oauth/callback").trim();
   if (!clientId) throw new Error("Set GOOGLE_CLIENT_ID in .env.local first.");
@@ -122,6 +122,7 @@ export function buildGoogleAuthUrl(env = process.env, redirectUri = "") {
     access_type: "offline",
     prompt: "consent",
   });
+  if (state) params.set("state", state);
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 

@@ -56,6 +56,12 @@ test("Google consent requests only calendar events and respects the redirect ove
   assert.equal(url.origin + url.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
   assert.deepEqual(url.searchParams.getAll("scope"), ["https://www.googleapis.com/auth/calendar.events"]);
   assert.equal(url.searchParams.get("redirect_uri"), redirect);
+  assert.equal(url.searchParams.has("state"), false);
+  const state = "opaque +/=?&scope=extra#例";
+  const consent = new URL(buildGoogleAuthUrl(env, redirect, { state }));
+  assert.deepEqual(consent.searchParams.getAll("state"), [state]);
+  consent.searchParams.delete("state");
+  assert.equal(consent.href, url.href);
   assert.equal(new URL(buildGoogleAuthUrl(env)).searchParams.get("redirect_uri"), env.GOOGLE_REDIRECT_URI);
   assert.throws(() => buildGoogleAuthUrl({}), /GOOGLE_CLIENT_ID/);
 });
